@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #070B14;
+    color: #F1F5F9;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet dark tactical overrides */
+.leaflet-container {
+  background: #060911 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: rgba(11, 17, 32, 0.96) !important;
+  color: #F1F5F9 !important;
+  border: 1px solid rgba(59, 130, 246, 0.28) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+}
+
+.leaflet-control-attribution {
+  display: none !important;
+}
+
+/* Subtle atmospheric rain overlay */
+@keyframes rainFall {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -32px 240px;
+  }
+}
+
+.weather-rain-overlay {
+  background-image: repeating-linear-gradient(
+    102deg,
+    transparent 0,
+    transparent 28px,
+    rgba(147, 197, 253, 0.06) 28px,
+    rgba(147, 197, 253, 0.06) 29px
+  );
+  background-size: 160px 240px;
+  animation: rainFall 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-rain-overlay {
+    animation: none;
+  }
+}

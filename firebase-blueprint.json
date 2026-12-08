@@ -1,0 +1,366 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player simulation profile, current city state, score, wanted level, and unlocked achievements.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "description": "In-game operative callsign or nickname.",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current player progression level."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Total accumulated simulation score."
+        },
+        "reputation": {
+          "type": "integer",
+          "description": "City reputation score."
+        },
+        "wantedStars": {
+          "type": "integer",
+          "description": "Current five-star wanted level from 0 to 5."
+        },
+        "heatPoints": {
+          "type": "integer",
+          "description": "Underlying heat accumulator driving star decay and escalation."
+        },
+        "health": {
+          "type": "integer",
+          "description": "Player health percentage from 0 to 100."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Current adaptive simulation difficulty tier.",
+          "enum": ["Beginner", "Normal", "Advanced", "Expert", "Maximum Alert"],
+          "maxLength": 24
+        },
+        "currentDistrict": {
+          "type": "string",
+          "description": "Active fictional city district.",
+          "maxLength": 48
+        },
+        "weather": {
+          "type": "string",
+          "description": "Current dynamic city weather condition.",
+          "enum": ["Clear Night", "Neon Rain", "Coastal Fog", "Electrical Storm"],
+          "maxLength": 32
+        },
+        "completedMissionsCount": {
+          "type": "integer",
+          "description": "Total completed missions."
+        },
+        "totalIncidentsCount": {
+          "type": "integer",
+          "description": "Total logged incidents and player actions."
+        },
+        "maxStarsReached": {
+          "type": "integer",
+          "description": "Highest wanted star level survived."
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "List of earned achievement badge IDs (max 12)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "nickname",
+        "level",
+        "score",
+        "reputation",
+        "wantedStars",
+        "heatPoints",
+        "health",
+        "difficulty",
+        "currentDistrict",
+        "weather",
+        "completedMissionsCount",
+        "totalIncidentsCount",
+        "maxStarsReached",
+        "unlockedAchievements",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncidentRecord": {
+      "title": "IncidentRecord",
+      "description": "Immutable record of a simulated player action and its validated AI incident classification.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actionTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "actionCategory": {
+          "type": "string",
+          "enum": ["normal", "incident", "mission", "voice"],
+          "maxLength": 24
+        },
+        "actionDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "incidentType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "severity": {
+          "type": "integer"
+        },
+        "wantedLevelBefore": {
+          "type": "integer"
+        },
+        "wantedLevelAfter": {
+          "type": "integer"
+        },
+        "wantedLevelChange": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "eventDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "recommendedResponse": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "gameConsequence": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "reputationChange": {
+          "type": "integer"
+        },
+        "scoreChange": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["gemini", "fallback"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "actionTitle",
+        "actionCategory",
+        "actionDescription",
+        "district",
+        "incidentType",
+        "severity",
+        "wantedLevelBefore",
+        "wantedLevelAfter",
+        "wantedLevelChange",
+        "reason",
+        "eventDescription",
+        "recommendedResponse",
+        "gameConsequence",
+        "reputationChange",
+        "scoreChange",
+        "source",
+        "createdAt"
+      ]
+    },
+    "RadioMessage": {
+      "title": "RadioMessage",
+      "description": "AI-generated fictional police dispatch radio transmission.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "unitName": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "officerRole": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 360
+        },
+        "responseType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "wantedLevel": {
+          "type": "integer"
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "source": {
+          "type": "string",
+          "enum": ["gemini", "fallback"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "unitName",
+        "officerRole",
+        "message",
+        "responseType",
+        "wantedLevel",
+        "district",
+        "source",
+        "createdAt"
+      ]
+    },
+    "CityMission": {
+      "title": "CityMission",
+      "description": "Dynamic contextual mission or city event generated for the player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Normal", "Advanced", "Expert", "Maximum Alert"],
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed", "expired"],
+          "maxLength": 16
+        },
+        "rewardScore": {
+          "type": "integer"
+        },
+        "rewardReputation": {
+          "type": "integer"
+        },
+        "wantedDecay": {
+          "type": "integer"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["gemini", "fallback"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "category",
+        "district",
+        "difficulty",
+        "status",
+        "rewardScore",
+        "rewardReputation",
+        "wantedDecay",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Stores each authenticated player's simulation profile and live state."
+    },
+    "/users/{userId}/incidents/{incidentId}": {
+      "schema": {
+        "$ref": "#/entities/IncidentRecord"
+      },
+      "description": "Stores validated incident classifications and action outcomes for a player."
+    },
+    "/users/{userId}/radioLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/RadioMessage"
+      },
+      "description": "Stores fictional police radio messages generated during a player's session."
+    },
+    "/users/{userId}/missions/{missionId}": {
+      "schema": {
+        "$ref": "#/entities/CityMission"
+      },
+      "description": "Stores active, completed, and expired dynamic missions and city events for a player."
+    }
+  }
+}

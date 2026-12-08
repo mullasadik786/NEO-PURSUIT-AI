@@ -1,0 +1,6 @@
+{
+  "name": "NEO PURSUIT AI",
+  "description": "AI-powered fictional open-world wanted-level and adaptive police response simulator built with React, Google Gemini, Leaflet, and Firebase.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,236 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDifficulty(val) {
+      return val is string && val.size() <= 24 && val in ['Beginner', 'Normal', 'Advanced', 'Expert', 'Maximum Alert'];
+    }
+
+    function isValidWeather(val) {
+      return val is string && val.size() <= 32 && val in ['Clear Night', 'Neon Rain', 'Coastal Fog', 'Electrical Storm'];
+    }
+
+    function isValidSource(val) {
+      return val is string && val.size() <= 16 && val in ['gemini', 'fallback'];
+    }
+
+    function isValidAchievementsList(arr) {
+      return arr is list && arr.size() <= 12 && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 48));
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'nickname', 'level', 'score', 'reputation', 'wantedStars',
+        'heatPoints', 'health', 'difficulty', 'currentDistrict', 'weather',
+        'completedMissionsCount', 'totalIncidentsCount', 'maxStarsReached',
+        'unlockedAchievements', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'nickname', 'level', 'score', 'reputation', 'wantedStars',
+        'heatPoints', 'health', 'difficulty', 'currentDistrict', 'weather',
+        'completedMissionsCount', 'totalIncidentsCount', 'maxStarsReached',
+        'unlockedAchievements', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+      && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 32
+      && data.level is int && data.level >= 1 && data.level <= 999
+      && data.score is int && data.score >= 0 && data.score <= 100000000
+      && data.reputation is int && data.reputation >= -10000 && data.reputation <= 100000
+      && data.wantedStars is int && data.wantedStars >= 0 && data.wantedStars <= 5
+      && data.heatPoints is int && data.heatPoints >= 0 && data.heatPoints <= 1000
+      && data.health is int && data.health >= 0 && data.health <= 100
+      && isValidDifficulty(data.difficulty)
+      && data.currentDistrict is string && data.currentDistrict.size() >= 1 && data.currentDistrict.size() <= 48
+      && isValidWeather(data.weather)
+      && data.completedMissionsCount is int && data.completedMissionsCount >= 0 && data.completedMissionsCount <= 100000
+      && data.totalIncidentsCount is int && data.totalIncidentsCount >= 0 && data.totalIncidentsCount <= 1000000
+      && data.maxStarsReached is int && data.maxStarsReached >= 0 && data.maxStarsReached <= 5
+      && isValidAchievementsList(data.unlockedAchievements)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidIncidentRecord(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'actionTitle', 'actionCategory', 'actionDescription', 'district',
+        'incidentType', 'severity', 'wantedLevelBefore', 'wantedLevelAfter',
+        'wantedLevelChange', 'reason', 'eventDescription', 'recommendedResponse',
+        'gameConsequence', 'reputationChange', 'scoreChange', 'source', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'actionTitle', 'actionCategory', 'actionDescription', 'district',
+        'incidentType', 'severity', 'wantedLevelBefore', 'wantedLevelAfter',
+        'wantedLevelChange', 'reason', 'eventDescription', 'recommendedResponse',
+        'gameConsequence', 'reputationChange', 'scoreChange', 'source', 'createdAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+      && data.actionTitle is string && data.actionTitle.size() >= 1 && data.actionTitle.size() <= 80
+      && data.actionCategory is string && data.actionCategory.size() <= 24 && data.actionCategory in ['normal', 'incident', 'mission', 'voice']
+      && data.actionDescription is string && data.actionDescription.size() >= 1 && data.actionDescription.size() <= 400
+      && data.district is string && data.district.size() >= 1 && data.district.size() <= 48
+      && data.incidentType is string && data.incidentType.size() >= 1 && data.incidentType.size() <= 64
+      && data.severity is int && data.severity >= 0 && data.severity <= 5
+      && data.wantedLevelBefore is int && data.wantedLevelBefore >= 0 && data.wantedLevelBefore <= 5
+      && data.wantedLevelAfter is int && data.wantedLevelAfter >= 0 && data.wantedLevelAfter <= 5
+      && data.wantedLevelChange is int && data.wantedLevelChange >= -5 && data.wantedLevelChange <= 5
+      && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 240
+      && data.eventDescription is string && data.eventDescription.size() >= 1 && data.eventDescription.size() <= 400
+      && data.recommendedResponse is string && data.recommendedResponse.size() >= 1 && data.recommendedResponse.size() <= 120
+      && data.gameConsequence is string && data.gameConsequence.size() >= 1 && data.gameConsequence.size() <= 240
+      && data.reputationChange is int && data.reputationChange >= -500 && data.reputationChange <= 500
+      && data.scoreChange is int && data.scoreChange >= -10000 && data.scoreChange <= 50000
+      && isValidSource(data.source)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidRadioMessage(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'unitName', 'officerRole', 'message', 'responseType',
+        'wantedLevel', 'district', 'source', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'unitName', 'officerRole', 'message', 'responseType',
+        'wantedLevel', 'district', 'source', 'createdAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+      && data.unitName is string && data.unitName.size() >= 1 && data.unitName.size() <= 48
+      && data.officerRole is string && data.officerRole.size() >= 1 && data.officerRole.size() <= 48
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 360
+      && data.responseType is string && data.responseType.size() >= 1 && data.responseType.size() <= 64
+      && data.wantedLevel is int && data.wantedLevel >= 0 && data.wantedLevel <= 5
+      && data.district is string && data.district.size() >= 1 && data.district.size() <= 48
+      && isValidSource(data.source)
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCityMission(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'description', 'category', 'district', 'difficulty',
+        'status', 'rewardScore', 'rewardReputation', 'wantedDecay', 'source',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'title', 'description', 'category', 'district', 'difficulty',
+        'status', 'rewardScore', 'rewardReputation', 'wantedDecay', 'source',
+        'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 96
+      && data.description is string && data.description.size() >= 1 && data.description.size() <= 400
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 48
+      && data.district is string && data.district.size() >= 1 && data.district.size() <= 48
+      && isValidDifficulty(data.difficulty)
+      && data.status is string && data.status.size() <= 16 && data.status in ['active', 'completed', 'expired']
+      && data.rewardScore is int && data.rewardScore >= 0 && data.rewardScore <= 50000
+      && data.rewardReputation is int && data.rewardReputation >= -500 && data.rewardReputation <= 1000
+      && data.wantedDecay is int && data.wantedDecay >= 0 && data.wantedDecay <= 5
+      && isValidSource(data.source)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Player Profiles (Strict Owner-Only Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPlayerProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nickname', 'level', 'score', 'reputation', 'wantedStars', 'heatPoints',
+            'health', 'difficulty', 'currentDistrict', 'weather',
+            'completedMissionsCount', 'totalIncidentsCount', 'maxStarsReached',
+            'unlockedAchievements', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /incidents/{incidentId} {
+        allow get: if isValidId(userId) && isValidId(incidentId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(incidentId)
+          && isOwner(userId)
+          && isValidIncidentRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(incidentId) && isOwner(userId);
+      }
+
+      match /radioLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(logId)
+          && isOwner(userId)
+          && isValidRadioMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      match /missions/{missionId} {
+        allow get: if isValidId(userId) && isValidId(missionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(missionId)
+          && isOwner(userId)
+          && isValidCityMission(incoming(), userId)
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(missionId)
+          && isOwner(userId)
+          && isValidCityMission(incoming(), userId)
+          && existing().status == 'active'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(missionId) && isOwner(userId);
+      }
+    }
+  }
+}
